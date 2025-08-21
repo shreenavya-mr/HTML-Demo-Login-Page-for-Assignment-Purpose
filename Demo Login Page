@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login & Signup Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      width: 400px;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      background: #fff;
+      text-align: center;
+    }
+    h2 { margin-bottom: 20px; color: #333; }
+    .input-group {
+      position: relative;
+      width: 90%;
+      margin: 10px auto;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    .eye {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button {
+      width: 95%;
+      padding: 10px;
+      margin-top: 15px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background: #45a049; }
+    .rules {
+      font-size: 12px;
+      text-align: left;
+      margin: 10px auto;
+      width: 90%;
+    }
+    .rules span { display: block; margin-top: 3px; }
+    .valid { color: green; }
+    .invalid { color: red; }
+    .captcha-box {
+      margin: 10px 0;
+      font-weight: bold;
+      font-size: 18px;
+      letter-spacing: 2px;
+      background: #f0f0f0;
+      display: inline-block;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .link { margin-top: 15px; font-size: 14px; }
+    .option {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 10px;
+      margin: 10px 0;
+      cursor: pointer;
+    }
+    .option img { width: 24px; height: 24px; margin-right: 10px; }
+    .terms {
+      font-size: 12px;
+      color: #666;
+      margin-top: 15px;
+    }
+    .terms a { color: #007BFF; text-decoration: none; }
+    .hidden { display: none; }
+    .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.9);
+      color: white;
+      padding: 20px 40px;
+      border-radius: 8px;
+      font-size: 16px;
+      display: none;
+      z-index: 1000;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      z-index: 2000;
+      text-align: center;
+    }
+    .modal button {
+      margin-top: 10px;
+      background: #007BFF;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Login Page -->
+    <div id="loginPage">
+      <h2>Login</h2>
+      <input type="text" id="username" placeholder="Username" required>
+
+      <div class="input-group">
+        <input type="password" id="password" placeholder="Password" onkeyup="checkPassword(this.value, 'login')" required>
+        <span class="eye" onclick="togglePassword('password')">👁</span>
+      </div>
+
+      <!-- Always visible password rules -->
+      <div class="rules">
+        <span id="loginUpper" class="invalid">✔ Must contain an Uppercase letter</span>
+        <span id="loginNumber" class="invalid">✔ Must contain a Number</span>
+        <span id="loginSpecial" class="invalid">✔ Must contain a Special character (!@#$%^&*)</span>
+        <span id="loginLength" class="invalid">✔ Must be at least 6 characters</span>
+        <span id="loginHyphen" class="invalid">✔ Must NOT contain hyphen (-)</span>
+      </div>
+
+      <div id="captcha" class="captcha-box" onclick="generatedCaptcha = generateCaptcha()">Click to refresh Captcha</div>
+      <input type="text" id="captchaInput" placeholder="Enter Captcha">
+
+      <input type="text" id="otpInput" placeholder="Enter OTP" style="display:none; margin-top:10px;">
+      <button onclick="validateLogin()">Login</button>
+      <button id="resendLoginOtp" class="hidden" onclick="resendOtp('login')">Resend OTP</button>
+
+      <div class="link">
+        Don’t have an account? <a href="#" onclick="showSignup()">Create New Account</a>
+      </div>
+    </div>
+
+    <!-- Signup Page -->
+    <div id="signupPage" class="hidden">
+      <h2>Create Account</h2>
+      <div class="option" onclick="showSignupForm('google')">
+        <img src="https://img.icons8.com/color/48/google-logo.png" alt="Google"> Continue with Google
+      </div>
+      <div class="option" onclick="showSignupForm('email')">
+        <img src="https://img.icons8.com/ios-filled/50/new-post.png" alt="Email"> Continue with Email
+      </div>
+      <div class="option" onclick="showSignupForm('apple')">
+        <img src="https://img.icons8.com/ios-filled/50/mac-os.png" alt="Apple"> Continue with Apple
+      </div>
+      <div id="signupForm" class="hidden">
+        <input type="text" id="signupName" placeholder="Full Name">
+        <input type="text" id="signupEmail" placeholder="Email / ID">
+        <div class="input-group">
+          <input type="password" id="signupPassword" placeholder="Password" onkeyup="checkPassword(this.value, 'signup')">
+          <span class="eye" onclick="togglePassword('signupPassword')">👁</span>
+        </div>
+        <!-- Always visible signup rules -->
+        <div class="rules">
+          <span id="signupUpper" class="invalid">✔ Must contain an Uppercase letter</span>
+          <span id="signupNumber" class="invalid">✔ Must contain a Number</span>
+          <span id="signupSpecial" class="invalid">✔ Must contain a Special character (!@#$%^&*)</span>
+          <span id="signupLength" class="invalid">✔ Must be at least 6 characters</span>
+          <span id="signupHyphen" class="invalid">✔ Must NOT contain hyphen (-)</span>
+        </div>
+        <input type="text" id="signupOtp" placeholder="Enter OTP" style="display:none; margin-top:10px;">
+        <button onclick="startSignup()">Sign Up</button>
+        <button id="resendSignupOtp" class="hidden" onclick="resendOtp('signup')">Resend OTP</button>
+      </div>
+      <div class="terms">
+        By continuing, you agree to the updated<br>
+        <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+      </div>
+      <div class="link">
+        Already have an account? <a href="#" onclick="showLogin()">Back to Login</a>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="popup" class="popup"></div>
+
+  <div id="otpModal" class="modal">
+    <p id="otpMessage"></p>
+    <button onclick="closeOtpModal()">OK</button>
+  </div>
+
+  <script>
+    let loginOtpShown = false; 
+    let signupOtpShown = false;
+    let currentLoginOtp = "";
+    let currentSignupOtp = "";
+
+    function showPopup(message) {
+      let popup = document.getElementById("popup");
+      popup.innerText = message;
+      popup.style.display = "block";
+      setTimeout(() => { popup.style.display = "none"; }, 1500);
+    }
+
+    function togglePassword(id) {
+      let field = document.getElementById(id);
+      field.type = (field.type === "password") ? "text" : "password";
+    }
+
+    function generateCaptcha() {
+      let chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let captcha = "";
+      for (let i=0; i<5; i++) {
+        captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      document.getElementById("captcha").innerText = captcha;
+      return captcha;
+    }
+    let generatedCaptcha = generateCaptcha();
+
+    function generateOtp() {
+      return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+
+    function checkPassword(pwd, target) {
+      let rules = {
+        upper: /[A-Z]/.test(pwd),
+        number: /[0-9]/.test(pwd),
+        special: /[!@#$%^&*]/.test(pwd),
+        length: pwd.length >= 6,
+        hyphen: !pwd.includes("-")
+      };
+      updateRule(target+"Upper", rules.upper);
+      updateRule(target+"Number", rules.number);
+      updateRule(target+"Special", rules.special);
+      updateRule(target+"Length", rules.length);
+      updateRule(target+"Hyphen", rules.hyphen);
+    }
+
+    function updateRule(id, valid) {
+      let el = document.getElementById(id);
+      el.className = valid ? "valid" : "invalid";
+    }
+
+    function isValidPassword(pwd) {
+      return /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])(?!.*-).{6,}$/.test(pwd);
+    }
+
+    function showOtpModal(otpText) {
+      document.getElementById("otpMessage").innerText = otpText;
+      document.getElementById("otpModal").style.display = "block";
+    }
+    function closeOtpModal() {
+      document.getElementById("otpModal").style.display = "none";
+    }
+
+    function validateLogin() {
+      let username = document.getElementById("username").value;
+      let password = document.getElementById("password").value;
+      let captchaInput = document.getElementById("captchaInput").value;
+      let otpBox = document.getElementById("otpInput");
+
+      if (!loginOtpShown) {
+        if (username === "" || password === "" || captchaInput === "") {
+          showPopup("Please fill all fields.");
+          return;
+        }
+        if (!isValidPassword(password)) {
+          showPopup("Password does not meet the rules.");
+          return;
+        }
+        if (captchaInput !== generatedCaptcha) {
+          showPopup("Incorrect Captcha.");
+          generatedCaptcha = generateCaptcha();
+          return;
+        }
+        otpBox.style.display = "block";
+        otpBox.focus();
+        currentLoginOtp = generateOtp();
+        showOtpModal("Your OTP is: " + currentLoginOtp);
+        document.getElementById("resendLoginOtp").classList.remove("hidden");
+        loginOtpShown = true;
+      } else {
+        if (otpBox.value === currentLoginOtp) {
+          showPopup("Login Successful!");
+          loginOtpShown = false;
+          generatedCaptcha = generateCaptcha();
+          otpBox.value = "";
+          otpBox.style.display = "none";
+          document.getElementById("resendLoginOtp").classList.add("hidden");
+        } else {
+          showPopup("Incorrect OTP.");
+        }
+      }
+    }
+
+    function resendOtp(type) {
+      if (type === "login") {
+        currentLoginOtp = generateOtp();
+        showOtpModal("Your new Login OTP is: " + currentLoginOtp);
+      } else {
+        currentSignupOtp = generateOtp();
+        showOtpModal("Your new Signup OTP is: " + currentSignupOtp);
+      }
+    }
+
+    function showSignup() {
+      document.getElementById("loginPage").classList.add("hidden");
+      document.getElementById("signupPage").classList.remove("hidden");
+    }
+    function showLogin() {
+      document.getElementById("signupPage").classList.add("hidden");
+      document.getElementById("loginPage").classList.remove("hidden");
+    }
+
+    function showSignupForm(method) {
+      document.getElementById("signupForm").classList.remove("hidden");
+      if (method === "google") {
+        document.getElementById("signupEmail").placeholder = "Google Email";
+      } else if (method === "apple") {
+        document.getElementById("signupEmail").placeholder = "Apple ID";
+      } else {
+        document.getElementById("signupEmail").placeholder = "Email Address";
+      }
+    }
+
+    function startSignup() {
+      let name = document.getElementById("signupName").value;
+      let email = document.getElementById("signupEmail").value;
+      let pwd = document.getElementById("signupPassword").value;
+      let otpBox = document.getElementById("signupOtp");
+
+      if (!signupOtpShown) {
+        if (name === "" || email === "" || pwd === "") {
+          showPopup("Please fill all fields.");
+          return;
+        }
+        if (!isValidPassword(pwd)) {
+          showPopup("Password does not meet the rules.");
+          return;
+        }
+        otpBox.style.display = "block";
+        otpBox.focus();
+        currentSignupOtp = generateOtp();
+        showOtpModal("Your Signup OTP is: " + currentSignupOtp);
+        document.getElementById("resendSignupOtp").classList.remove("hidden");
+        signupOtpShown = true;
+      } else {
+        if (otpBox.value === currentSignupOtp) {
+          showPopup("Account Created Successfully!");
+          signupOtpShown = false;
+          otpBox.value = "";
+          otpBox.style.display = "none";
+          document.getElementById("resendSignupOtp").classList.add("hidden");
+          showLogin();
+        } else {
+          showPopup("Incorrect OTP.");
+        }
+      }
+    }
+  </script>
+</body>
+</html>
